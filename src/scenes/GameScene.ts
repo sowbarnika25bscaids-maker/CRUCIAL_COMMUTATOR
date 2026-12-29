@@ -1,7 +1,7 @@
 import type { InputManager } from '../core/InputManager.ts';
 import type { Scene } from './Scene.ts';
+import { FoundryEnvironment } from '../ui/FoundryEnvironment.ts';
 import { MenuButton } from '../ui/MenuButton.ts';
-import { MoltenBackground } from '../ui/MoltenBackground.ts';
 
 export interface GameSceneCallbacks {
   onRestart?: (level: number) => void;
@@ -9,7 +9,7 @@ export interface GameSceneCallbacks {
 }
 
 export class GameScene implements Scene {
-  private background: MoltenBackground | null = null;
+  private environment: FoundryEnvironment | null = null;
   private paused = false;
   private elapsed = 0;
 
@@ -75,17 +75,17 @@ export class GameScene implements Scene {
     }
 
     this.elapsed += dt;
-    this.background?.update(dt);
+    this.environment?.update(dt);
     this.pauseButton?.update(dt, pointer);
   }
 
   render(ctx: CanvasRenderingContext2D): void {
     const { width, height } = ctx.canvas;
-    if (!this.background) {
-      this.background = new MoltenBackground(width, height, 30);
+    if (!this.environment) {
+      this.environment = new FoundryEnvironment(width, height);
     }
 
-    this.background.render(ctx);
+    this.environment.render(ctx);
 
     // Top HUD
     ctx.fillStyle = '#e6edf3';
