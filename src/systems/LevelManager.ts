@@ -4,8 +4,11 @@ export interface LevelConfig {
   id: number;
   name: string;
   difficulty: Difficulty;
+  objective: string;
   targetScore: number;
+  requiredSlag: number;
   thermalRate: number;
+  timeLimit: number | null;
 }
 
 export interface LevelProgress {
@@ -19,22 +22,31 @@ export const LEVELS: readonly LevelConfig[] = [
     id: 1,
     name: 'SECTOR 1 — IGNITION',
     difficulty: 'Beginner',
+    objective: 'Melt 1 Slag Obstacle & reach 100 Score',
     targetScore: 100,
-    thermalRate: 1.0
+    requiredSlag: 1,
+    thermalRate: 1.0,
+    timeLimit: null
   },
   {
     id: 2,
     name: 'SECTOR 2 — CONDUCTION',
     difficulty: 'Medium',
+    objective: 'Clear 3 Slag Obstacles & reach 200 Score in 90s',
     targetScore: 200,
-    thermalRate: 1.45
+    requiredSlag: 3,
+    thermalRate: 1.45,
+    timeLimit: 90
   },
   {
     id: 3,
     name: 'SECTOR 3 — OVERDRIVE',
     difficulty: 'Hard',
+    objective: 'Clear 4 Slag Obstacles & reach 350 Score in 60s',
     targetScore: 350,
-    thermalRate: 2.0
+    requiredSlag: 4,
+    thermalRate: 2.0,
+    timeLimit: 60
   }
 ];
 
@@ -79,6 +91,12 @@ export class LevelManager {
 
   isUnlocked(id: number): boolean {
     return this.getProgress(id).unlocked;
+  }
+
+  meetsUnlockCondition(id: number, score: number, slagCleared: number): boolean {
+    const lvl = this.getLevel(id);
+    if (!lvl) return false;
+    return score >= lvl.targetScore && slagCleared >= lvl.requiredSlag;
   }
 
   completeLevel(id: number, score: number): void {

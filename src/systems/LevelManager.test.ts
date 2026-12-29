@@ -29,4 +29,17 @@ describe('LevelManager', () => {
     manager.completeLevel(2, 240);
     expect(manager.isUnlocked(3)).toBe(true);
   });
+
+  it('validates progressive objectives and unlocking conditions', () => {
+    const manager = new LevelManager();
+    const levels = manager.getLevels();
+
+    expect(levels[0].targetScore).toBeLessThan(levels[1].targetScore);
+    expect(levels[1].targetScore).toBeLessThan(levels[2].targetScore);
+    expect(levels[0].thermalRate).toBeLessThan(levels[1].thermalRate);
+    expect(levels[1].thermalRate).toBeLessThan(levels[2].thermalRate);
+
+    expect(manager.meetsUnlockCondition(1, 50, 1)).toBe(false);
+    expect(manager.meetsUnlockCondition(1, 100, 1)).toBe(true);
+  });
 });
