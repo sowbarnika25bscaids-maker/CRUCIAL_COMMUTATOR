@@ -29,7 +29,8 @@ export class FoundryEnvironment {
   constructor(
     private readonly width: number,
     private readonly height: number,
-    particleCount = 50
+    particleCount = 50,
+    private readonly theme: 'foundry' | 'conduction' = 'foundry'
   ) {
     for (let i = 0; i < particleCount; i++) {
       this.particles.push(this.createParticle(true));
@@ -123,13 +124,19 @@ export class FoundryEnvironment {
     this.renderGear(ctx, 180, 190, 48, 10, this.elapsed * 0.5);
     this.renderGear(ctx, 780, 175, 56, 12, -this.elapsed * 0.4);
 
-    // Molten-metal trough at bottom
+    // Molten-metal or high-voltage conduction trough at bottom
     const moltenY = this.height - 36;
     const pulse = 0.85 + 0.15 * Math.sin(this.elapsed * 3);
     const moltenGrad = ctx.createLinearGradient(0, moltenY, 0, this.height);
-    moltenGrad.addColorStop(0, `rgba(255, 190, 60, ${pulse.toFixed(2)})`);
-    moltenGrad.addColorStop(0.4, '#ff6a00');
-    moltenGrad.addColorStop(1, '#7a1c00');
+    if (this.theme === 'conduction') {
+      moltenGrad.addColorStop(0, `rgba(56, 189, 248, ${pulse.toFixed(2)})`);
+      moltenGrad.addColorStop(0.4, '#0284c7');
+      moltenGrad.addColorStop(1, '#082f49');
+    } else {
+      moltenGrad.addColorStop(0, `rgba(255, 190, 60, ${pulse.toFixed(2)})`);
+      moltenGrad.addColorStop(0.4, '#ff6a00');
+      moltenGrad.addColorStop(1, '#7a1c00');
+    }
     ctx.fillStyle = moltenGrad;
     ctx.fillRect(0, moltenY, this.width, 36);
 

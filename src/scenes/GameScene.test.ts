@@ -32,4 +32,13 @@ describe('GameScene pause and navigation', () => {
     expect(level1.getMirrorCount()).toBe(1);
     expect(level1.getHintText()).toContain('Mirror Panel');
   });
+
+  it('configures Level 2 Medium with 3 mirrors and no beginner hints', () => {
+    const input = new InputManager(createMockWindow());
+    const level2 = new GameScene(2, input);
+    level2.init();
+
+    expect(level2.getMirrorCount()).toBe(3);
+    expect(level2.getHintText()).toBeNull();
+  });
 });

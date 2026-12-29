@@ -15,11 +15,13 @@ export interface GameSceneCallbacks {
 export class GameScene implements Scene {
   private environment: FoundryEnvironment | null = null;
   private commutator: Commutator;
+  private secondaryCommutator: Commutator | null = null;
   private electricity = new ElectricitySystem(24, 4);
   private mirrorSystem: MirrorSystem;
   private slagSystem: SlagSystem;
   private paused = false;
   private elapsed = 0;
+  private timeRemaining: number | null = null;
 
   private pauseButton: MenuButton | null = null;
   private resumeButton: MenuButton | null = null;
@@ -36,6 +38,21 @@ export class GameScene implements Scene {
       this.commutator = new Commutator(480, 265, 78, 1.2);
       this.mirrorSystem = new MirrorSystem([new MirrorPanel(240, 265, 90)]);
       this.slagSystem = new SlagSystem([new SlagObstacle(240, 160, 24)]);
+    } else if (level === 2) {
+      // Level 2: Medium — dual rotating mechanisms, 3 mirrors, 3 slag obstacles, 90s timer
+      this.commutator = new Commutator(400, 265, 72, 1.9);
+      this.secondaryCommutator = new Commutator(740, 265, 56, -2.3);
+      this.timeRemaining = 90;
+      this.mirrorSystem = new MirrorSystem([
+        new MirrorPanel(200, 265, 45),
+        new MirrorPanel(200, 140, 135),
+        new MirrorPanel(600, 140, 45)
+      ]);
+      this.slagSystem = new SlagSystem([
+        new SlagObstacle(200, 200, 22),
+        new SlagObstacle(400, 140, 24),
+        new SlagObstacle(600, 220, 22)
+      ]);
     } else {
       this.commutator = new Commutator(480, 265, 78, 1.8);
       this.mirrorSystem = new MirrorSystem([
@@ -114,6 +131,9 @@ export class GameScene implements Scene {
     }
 
     this.elapsed += dt;
+    if (this.timeRemaining !== null) {
+      this.timeRemaining = Math.max(0, this.timeRemaining - dt);
+    }
     this.environment?.update(dt);
 
     const engageBoth = this.input.isDown('Space');
@@ -121,6 +141,10 @@ export class GameScene implements Scene {
     const rightBrush = engageBoth || this.input.isDown('KeyD') || this.input.isDown('ArrowRight');
     this.commutator.setBrushState(leftBrush, rightBrush);
     this.commutator.update(dt, 1 + (this.level - 1) * 0.45);
+    if (this.secondaryCommutator) {
+      this.secondaryCommutator.setBrushState(leftBrush, rightBrush);
+      this.secondaryCommutator.update(dt, 1 + (this.level - 1) * 0.45);
+    }
     const commState = this.commutator.getState();
     this.electricity.update(
       dt,
@@ -137,7 +161,12 @@ export class GameScene implements Scene {
   render(ctx: CanvasRenderingContext2D): void {
     const { width, height } = ctx.canvas;
     if (!this.environment) {
-      this.environment = new FoundryEnvironment(width, height);
+      this.environment = new FoundryEnvironment(
+        width,
+        height,
+        50,
+        this.level === 2 ? 'conduction' : 'foundry'
+      );
     }
 
     this.environment.render(ctx);
@@ -151,6 +180,7 @@ export class GameScene implements Scene {
     this.electricity.renderFlow(ctx, beamSegments, circuitClosed);
 
     this.commutator.render(ctx);
+    this.secondaryCommutator?.render(ctx);
 
     const elecState = this.electricity.getState(circuitClosed);
 
