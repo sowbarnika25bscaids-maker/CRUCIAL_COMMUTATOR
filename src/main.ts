@@ -1,6 +1,6 @@
 import { GameLoop } from './core/GameLoop.ts';
 import { InputManager } from './core/InputManager.ts';
-import { BootScene } from './scenes/BootScene.ts';
+import { LoadingScene } from './scenes/LoadingScene.ts';
 import { SceneManager } from './scenes/SceneManager.ts';
 
 const canvas = document.getElementById('game-canvas') as HTMLCanvasElement | null;
@@ -17,7 +17,7 @@ async function bootstrap(): Promise<void> {
   const input = new InputManager();
   const scenes = new SceneManager();
 
-  await scenes.switchTo(new BootScene());
+  await scenes.switchTo(new LoadingScene());
 
   const loop = new GameLoop(
     (dt) => {
