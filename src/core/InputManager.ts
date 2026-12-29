@@ -1,10 +1,26 @@
+export interface PointerState {
+  x: number;
+  y: number;
+  clicked: boolean;
+}
+
 export class InputManager {
   private keysDown = new Set<string>();
   private keysPressed = new Set<string>();
+  private pointerX = -1;
+  private pointerY = -1;
+  private pointerClicked = false;
 
-  constructor(target: Window = window) {
-    target.addEventListener('keydown', this.handleKeyDown);
-    target.addEventListener('keyup', this.handleKeyUp);
+  constructor(
+    private readonly target: Window = window,
+    private readonly canvas?: HTMLCanvasElement
+  ) {
+    this.target.addEventListener('keydown', this.handleKeyDown);
+    this.target.addEventListener('keyup', this.handleKeyUp);
+    if (this.canvas) {
+      this.canvas.addEventListener('mousemove', this.handleMouseMove);
+      this.canvas.addEventListener('click', this.handleClick);
+    }
   }
 
   private handleKeyDown = (e: KeyboardEvent): void => {
@@ -18,6 +34,20 @@ export class InputManager {
     this.keysDown.delete(e.code);
   };
 
+  private handleMouseMove = (e: MouseEvent): void => {
+    if (!this.canvas) return;
+    const rect = this.canvas.getBoundingClientRect();
+    const scaleX = this.canvas.width / rect.width;
+    const scaleY = this.canvas.height / rect.height;
+    this.pointerX = (e.clientX - rect.left) * scaleX;
+    this.pointerY = (e.clientY - rect.top) * scaleY;
+  };
+
+  private handleClick = (e: MouseEvent): void => {
+    this.handleMouseMove(e);
+    this.pointerClicked = true;
+  };
+
   isDown(code: string): boolean {
     return this.keysDown.has(code);
   }
@@ -26,12 +56,29 @@ export class InputManager {
     return this.keysPressed.has(code);
   }
 
-  endFrame(): void {
-    this.keysPressed.clear();
+  anyKeyPressed(): boolean {
+    return this.keysPressed.size > 0;
   }
 
-  destroy(target: Window = window): void {
-    target.removeEventListener('keydown', this.handleKeyDown);
-    target.removeEventListener('keyup', this.handleKeyUp);
+  getPointer(): PointerState {
+    return {
+      x: this.pointerX,
+      y: this.pointerY,
+      clicked: this.pointerClicked
+    };
+  }
+
+  endFrame(): void {
+    this.keysPressed.clear();
+    this.pointerClicked = false;
+  }
+
+  destroy(): void {
+    this.target.removeEventListener('keydown', this.handleKeyDown);
+    this.target.removeEventListener('keyup', this.handleKeyUp);
+    if (this.canvas) {
+      this.canvas.removeEventListener('mousemove', this.handleMouseMove);
+      this.canvas.removeEventListener('click', this.handleClick);
+    }
   }
 }
