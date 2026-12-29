@@ -19,6 +19,7 @@ export class DashboardScene implements Scene {
   private musicEnabled = true;
 
   private mainButtons: MenuButton[] = [];
+  private levelButtons: MenuButton[] = [];
   private backButton: MenuButton | null = null;
 
   constructor(
@@ -51,6 +52,13 @@ export class DashboardScene implements Scene {
         this.setPanel('credits');
       })
     ];
+
+    this.levelButtons = [1, 2, 3].map(
+      (lvl, idx) =>
+        new MenuButton(`SECTOR ${lvl}`, centerX - 210 + idx * 145, 300, 130, 42, () => {
+          this.selectLevel(lvl);
+        })
+    );
 
     this.backButton = new MenuButton('BACK', centerX - 90, 440, 180, 38, () => {
       this.setPanel('main');
@@ -98,6 +106,11 @@ export class DashboardScene implements Scene {
         this.setPanel('main');
         return;
       }
+      if (this.activePanel === 'levels') {
+        for (const btn of this.levelButtons) {
+          btn.update(dt, pointer);
+        }
+      }
       this.backButton?.update(dt, pointer);
     }
   }
@@ -121,6 +134,11 @@ export class DashboardScene implements Scene {
       ctx.fillText(`Selected Sector: ${this.selectedLevel}`, width / 2, 505);
     } else {
       this.renderSubPanel(ctx, width, height);
+      if (this.activePanel === 'levels') {
+        for (const btn of this.levelButtons) {
+          btn.render(ctx);
+        }
+      }
       this.backButton?.render(ctx);
     }
   }

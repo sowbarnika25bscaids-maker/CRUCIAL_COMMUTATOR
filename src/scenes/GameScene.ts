@@ -1,0 +1,113 @@
+import type { InputManager } from '../core/InputManager.ts';
+import type { Scene } from './Scene.ts';
+import { MenuButton } from '../ui/MenuButton.ts';
+import { MoltenBackground } from '../ui/MoltenBackground.ts';
+
+export interface GameSceneCallbacks {
+  onRestart?: (level: number) => void;
+  onHome?: () => void;
+}
+
+export class GameScene implements Scene {
+  private background: MoltenBackground | null = null;
+  private paused = false;
+  private elapsed = 0;
+
+  private pauseButton: MenuButton | null = null;
+  private resumeButton: MenuButton | null = null;
+  private restartButton: MenuButton | null = null;
+  private homeButton: MenuButton | null = null;
+
+  constructor(
+    public readonly level: number,
+    private readonly input: InputManager,
+    private readonly callbacks: GameSceneCallbacks = {}
+  ) {}
+
+  init(): void {
+    this.paused = false;
+    this.elapsed = 0;
+
+    this.pauseButton = new MenuButton('PAUSE', 840, 16, 100, 34, () => {
+      this.pause();
+    });
+
+    const cx = 480 - 110;
+    this.resumeButton = new MenuButton('RESUME', cx, 210, 220, 42, () => {
+      this.resume();
+    }, true);
+    this.restartButton = new MenuButton('RESTART', cx, 266, 220, 42, () => {
+      this.callbacks.onRestart?.(this.level);
+    });
+    this.homeButton = new MenuButton('HOME', cx, 322, 220, 42, () => {
+      this.callbacks.onHome?.();
+    });
+  }
+
+  isPaused(): boolean {
+    return this.paused;
+  }
+
+  pause(): void {
+    this.paused = true;
+  }
+
+  resume(): void {
+    this.paused = false;
+  }
+
+  togglePause(): void {
+    this.paused = !this.paused;
+  }
+
+  update(dt: number): void {
+    if (this.input.wasPressed('Escape') || this.input.wasPressed('KeyP')) {
+      this.togglePause();
+    }
+
+    const pointer = this.input.getPointer();
+
+    if (this.paused) {
+      this.resumeButton?.update(dt, pointer);
+      this.restartButton?.update(dt, pointer);
+      this.homeButton?.update(dt, pointer);
+      return;
+    }
+
+    this.elapsed += dt;
+    this.background?.update(dt);
+    this.pauseButton?.update(dt, pointer);
+  }
+
+  render(ctx: CanvasRenderingContext2D): void {
+    const { width, height } = ctx.canvas;
+    if (!this.background) {
+      this.background = new MoltenBackground(width, height, 30);
+    }
+
+    this.background.render(ctx);
+
+    // Top HUD
+    ctx.fillStyle = '#e6edf3';
+    ctx.font = 'bold 16px "Segoe UI", system-ui, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`SECTOR ${this.level}  |  TIME: ${this.elapsed.toFixed(1)}s`, 20, 33);
+
+    this.pauseButton?.render(ctx);
+
+    if (this.paused) {
+      ctx.fillStyle = 'rgba(10, 12, 16, 0.78)';
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#ff9e3d';
+      ctx.font = 'bold 28px "Segoe UI", system-ui, sans-serif';
+      ctx.fillText('PAUSED', width / 2, 160);
+
+      this.resumeButton?.render(ctx);
+      this.restartButton?.render(ctx);
+      this.homeButton?.render(ctx);
+    }
+  }
+}

@@ -1,6 +1,7 @@
 import { GameLoop } from './core/GameLoop.ts';
 import { InputManager } from './core/InputManager.ts';
 import { DashboardScene } from './scenes/DashboardScene.ts';
+import { GameScene } from './scenes/GameScene.ts';
 import { LoadingScene } from './scenes/LoadingScene.ts';
 import { SceneManager } from './scenes/SceneManager.ts';
 
@@ -20,6 +21,19 @@ async function bootstrap(): Promise<void> {
   const loadingScene = new LoadingScene();
   let transitioned = false;
 
+  const startLevel = (level: number) => {
+    void scenes.switchTo(
+      new GameScene(level, input, {
+        onRestart: (lvl) => startLevel(lvl),
+        onHome: () => {
+          void scenes.switchTo(
+            new DashboardScene(input, { onStartGame: startLevel })
+          );
+        }
+      })
+    );
+  };
+
   await scenes.switchTo(loadingScene);
 
   const loop = new GameLoop(
@@ -31,7 +45,9 @@ async function bootstrap(): Promise<void> {
         (input.anyKeyPressed() || input.getPointer().clicked)
       ) {
         transitioned = true;
-        void scenes.switchTo(new DashboardScene(input));
+        void scenes.switchTo(
+          new DashboardScene(input, { onStartGame: startLevel })
+        );
       }
       input.endFrame();
     },
