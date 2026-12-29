@@ -23,4 +23,13 @@ describe('GameScene pause and navigation', () => {
     scene.togglePause();
     expect(scene.isPaused()).toBe(true);
   });
+
+  it('configures Level 1 Beginner with 1 mirror and guided hints', () => {
+    const input = new InputManager(createMockWindow());
+    const level1 = new GameScene(1, input);
+    level1.init();
+
+    expect(level1.getMirrorCount()).toBe(1);
+    expect(level1.getHintText()).toContain('Mirror Panel');
+  });
 });

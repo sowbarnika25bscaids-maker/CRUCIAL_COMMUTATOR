@@ -14,18 +14,10 @@ export interface GameSceneCallbacks {
 
 export class GameScene implements Scene {
   private environment: FoundryEnvironment | null = null;
-  private commutator = new Commutator(480, 265);
+  private commutator: Commutator;
   private electricity = new ElectricitySystem(24, 4);
-  private mirrorSystem = new MirrorSystem([
-    new MirrorPanel(220, 265, 45),
-    new MirrorPanel(220, 140, 135),
-    new MirrorPanel(740, 140, 45)
-  ]);
-  private slagSystem = new SlagSystem([
-    new SlagObstacle(220, 200, 22),
-    new SlagObstacle(480, 140, 24),
-    new SlagObstacle(740, 260, 22)
-  ]);
+  private mirrorSystem: MirrorSystem;
+  private slagSystem: SlagSystem;
   private paused = false;
   private elapsed = 0;
 
@@ -38,7 +30,26 @@ export class GameScene implements Scene {
     public readonly level: number,
     private readonly input: InputManager,
     private readonly callbacks: GameSceneCallbacks = {}
-  ) {}
+  ) {
+    if (level === 1) {
+      // Level 1: Beginner — slower rotor, 1 simple mirror challenge, 1 slag obstacle
+      this.commutator = new Commutator(480, 265, 78, 1.2);
+      this.mirrorSystem = new MirrorSystem([new MirrorPanel(240, 265, 90)]);
+      this.slagSystem = new SlagSystem([new SlagObstacle(240, 160, 24)]);
+    } else {
+      this.commutator = new Commutator(480, 265, 78, 1.8);
+      this.mirrorSystem = new MirrorSystem([
+        new MirrorPanel(220, 265, 45),
+        new MirrorPanel(220, 140, 135),
+        new MirrorPanel(740, 140, 45)
+      ]);
+      this.slagSystem = new SlagSystem([
+        new SlagObstacle(220, 200, 22),
+        new SlagObstacle(480, 140, 24),
+        new SlagObstacle(740, 260, 22)
+      ]);
+    }
+  }
 
   init(): void {
     this.paused = false;
@@ -58,6 +69,18 @@ export class GameScene implements Scene {
     this.homeButton = new MenuButton('HOME', cx, 322, 220, 42, () => {
       this.callbacks.onHome?.();
     });
+  }
+
+  getMirrorCount(): number {
+    return this.mirrorSystem.mirrors.length;
+  }
+
+  getHintText(): string | null {
+    if (this.level !== 1) return null;
+    if (this.slagSystem.getActiveCount() > 0) {
+      return 'HINT: Click the Mirror Panel to rotate it 45° and melt the Slag!';
+    }
+    return 'HINT: Hold [A/Left] or [D/Right] when + / - segments align!';
   }
 
   isPaused(): boolean {
@@ -141,6 +164,14 @@ export class GameScene implements Scene {
       20,
       33
     );
+
+    const hint = this.getHintText();
+    if (hint) {
+      ctx.fillStyle = '#ffd166';
+      ctx.font = '600 13px "Segoe UI", system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(hint, width / 2, 68);
+    }
 
     ctx.fillStyle = '#8b949e';
     ctx.font = '12px "Segoe UI", system-ui, sans-serif';
