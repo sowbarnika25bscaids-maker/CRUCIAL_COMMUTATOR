@@ -1,6 +1,7 @@
 import type { InputManager } from '../core/InputManager.ts';
 import type { Scene } from './Scene.ts';
 import { Commutator } from '../entities/Commutator.ts';
+import { MirrorPanel, MirrorSystem } from '../systems/MirrorSystem.ts';
 import { FoundryEnvironment } from '../ui/FoundryEnvironment.ts';
 import { MenuButton } from '../ui/MenuButton.ts';
 
@@ -12,6 +13,11 @@ export interface GameSceneCallbacks {
 export class GameScene implements Scene {
   private environment: FoundryEnvironment | null = null;
   private commutator = new Commutator(480, 265);
+  private mirrorSystem = new MirrorSystem([
+    new MirrorPanel(220, 265, 45),
+    new MirrorPanel(220, 140, 135),
+    new MirrorPanel(740, 140, 45)
+  ]);
   private paused = false;
   private elapsed = 0;
 
@@ -84,6 +90,7 @@ export class GameScene implements Scene {
     const rightBrush = engageBoth || this.input.isDown('KeyD') || this.input.isDown('ArrowRight');
     this.commutator.setBrushState(leftBrush, rightBrush);
     this.commutator.update(dt, 1 + (this.level - 1) * 0.45);
+    this.mirrorSystem.update(pointer);
 
     this.pauseButton?.update(dt, pointer);
   }
@@ -95,6 +102,10 @@ export class GameScene implements Scene {
     }
 
     this.environment.render(ctx);
+
+    const beamSegments = this.mirrorSystem.traceBeam(80, 265, 1, 0);
+    this.mirrorSystem.render(ctx, this.input.getPointer(), beamSegments);
+
     this.commutator.render(ctx);
 
     const state = this.commutator.getState();
