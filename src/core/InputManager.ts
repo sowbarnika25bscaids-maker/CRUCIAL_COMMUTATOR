@@ -10,6 +10,8 @@ export class InputManager {
   private pointerX = -1;
   private pointerY = -1;
   private pointerClicked = false;
+  private lastClickTime = 0;
+  private readonly clickCooldownMs = 120;
 
   constructor(
     private readonly target: Window = window,
@@ -24,6 +26,7 @@ export class InputManager {
   }
 
   private handleKeyDown = (e: KeyboardEvent): void => {
+    if (e.repeat) return;
     if (!this.keysDown.has(e.code)) {
       this.keysPressed.add(e.code);
     }
@@ -44,6 +47,9 @@ export class InputManager {
   };
 
   private handleClick = (e: MouseEvent): void => {
+    const now = performance.now();
+    if (now - this.lastClickTime < this.clickCooldownMs) return;
+    this.lastClickTime = now;
     this.handleMouseMove(e);
     this.pointerClicked = true;
   };
