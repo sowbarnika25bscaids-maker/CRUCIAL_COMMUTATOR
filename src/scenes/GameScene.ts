@@ -3,6 +3,7 @@ import type { Scene } from './Scene.ts';
 import { Commutator } from '../entities/Commutator.ts';
 import { ElectricitySystem } from '../systems/ElectricitySystem.ts';
 import { MirrorPanel, MirrorSystem } from '../systems/MirrorSystem.ts';
+import { SlagObstacle, SlagSystem } from '../systems/SlagSystem.ts';
 import { FoundryEnvironment } from '../ui/FoundryEnvironment.ts';
 import { MenuButton } from '../ui/MenuButton.ts';
 
@@ -19,6 +20,11 @@ export class GameScene implements Scene {
     new MirrorPanel(220, 265, 45),
     new MirrorPanel(220, 140, 135),
     new MirrorPanel(740, 140, 45)
+  ]);
+  private slagSystem = new SlagSystem([
+    new SlagObstacle(220, 200, 22),
+    new SlagObstacle(480, 140, 24),
+    new SlagObstacle(740, 260, 22)
   ]);
   private paused = false;
   private elapsed = 0;
@@ -99,6 +105,8 @@ export class GameScene implements Scene {
       commState.lastContact === 'mismatch'
     );
     this.mirrorSystem.update(pointer);
+    const beamSegments = this.mirrorSystem.traceBeam(80, 265, 1, 0);
+    this.slagSystem.update(dt, beamSegments);
 
     this.pauseButton?.update(dt, pointer);
   }
@@ -113,6 +121,7 @@ export class GameScene implements Scene {
 
     const beamSegments = this.mirrorSystem.traceBeam(80, 265, 1, 0);
     this.mirrorSystem.render(ctx, this.input.getPointer(), beamSegments);
+    this.slagSystem.render(ctx);
 
     const commState = this.commutator.getState();
     const circuitClosed = commState.lastContact === 'match';
