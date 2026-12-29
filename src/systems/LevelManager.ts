@@ -50,12 +50,24 @@ export const LEVELS: readonly LevelConfig[] = [
   }
 ];
 
+export interface StorageLike {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+}
+
 const STORAGE_KEY = 'crucial_commutator_progress_v1';
 
 export class LevelManager {
   private progress = new Map<number, LevelProgress>();
+  private readonly storage: StorageLike | null;
 
-  constructor() {
+  constructor(storage?: StorageLike | null) {
+    this.storage =
+      storage !== undefined
+        ? storage
+        : typeof localStorage !== 'undefined'
+          ? localStorage
+          : null;
     this.reset();
     this.load();
   }
@@ -120,12 +132,12 @@ export class LevelManager {
 
   private save(): void {
     try {
-      if (typeof localStorage === 'undefined') return;
+      if (!this.storage) return;
       const data: Record<string, LevelProgress> = {};
       for (const [id, prog] of this.progress.entries()) {
         data[String(id)] = prog;
       }
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      this.storage.setItem(STORAGE_KEY, JSON.stringify(data));
     } catch {
       // Ignore storage errors in restricted environments
     }
@@ -133,8 +145,8 @@ export class LevelManager {
 
   private load(): void {
     try {
-      if (typeof localStorage === 'undefined') return;
-      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!this.storage) return;
+      const raw = this.storage.getItem(STORAGE_KEY);
       if (!raw) return;
       const parsed = JSON.parse(raw) as Record<string, LevelProgress>;
       for (const lvl of LEVELS) {

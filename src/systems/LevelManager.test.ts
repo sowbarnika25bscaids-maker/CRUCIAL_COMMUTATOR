@@ -42,4 +42,24 @@ describe('LevelManager', () => {
     expect(manager.meetsUnlockCondition(1, 50, 1)).toBe(false);
     expect(manager.meetsUnlockCondition(1, 100, 1)).toBe(true);
   });
+
+  it('saves and restores unlocked levels and best scores after reloading', () => {
+    const store = new Map<string, string>();
+    const mockStorage = {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => {
+        store.set(k, v);
+      }
+    };
+
+    const session1 = new LevelManager(mockStorage);
+    session1.completeLevel(1, 180);
+    session1.completeLevel(1, 140); // lower score should not overwrite bestScore
+
+    // Simulate page reload with a new LevelManager instance
+    const session2 = new LevelManager(mockStorage);
+    expect(session2.isUnlocked(2)).toBe(true);
+    expect(session2.getProgress(1).completed).toBe(true);
+    expect(session2.getProgress(1).bestScore).toBe(180);
+  });
 });
