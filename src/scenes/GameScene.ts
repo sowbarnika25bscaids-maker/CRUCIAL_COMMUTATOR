@@ -1,5 +1,6 @@
 import type { InputManager } from '../core/InputManager.ts';
 import type { Scene } from './Scene.ts';
+import { Commutator } from '../entities/Commutator.ts';
 import { FoundryEnvironment } from '../ui/FoundryEnvironment.ts';
 import { MenuButton } from '../ui/MenuButton.ts';
 
@@ -10,6 +11,7 @@ export interface GameSceneCallbacks {
 
 export class GameScene implements Scene {
   private environment: FoundryEnvironment | null = null;
+  private commutator = new Commutator(480, 265);
   private paused = false;
   private elapsed = 0;
 
@@ -76,6 +78,13 @@ export class GameScene implements Scene {
 
     this.elapsed += dt;
     this.environment?.update(dt);
+
+    const engageBoth = this.input.isDown('Space');
+    const leftBrush = engageBoth || this.input.isDown('KeyA') || this.input.isDown('ArrowLeft');
+    const rightBrush = engageBoth || this.input.isDown('KeyD') || this.input.isDown('ArrowRight');
+    this.commutator.setBrushState(leftBrush, rightBrush);
+    this.commutator.update(dt, 1 + (this.level - 1) * 0.45);
+
     this.pauseButton?.update(dt, pointer);
   }
 
@@ -86,13 +95,25 @@ export class GameScene implements Scene {
     }
 
     this.environment.render(ctx);
+    this.commutator.render(ctx);
+
+    const state = this.commutator.getState();
 
     // Top HUD
     ctx.fillStyle = '#e6edf3';
     ctx.font = 'bold 16px "Segoe UI", system-ui, sans-serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText(`SECTOR ${this.level}  |  TIME: ${this.elapsed.toFixed(1)}s`, 20, 33);
+    ctx.fillText(
+      `SECTOR ${this.level}  |  SCORE: ${state.score}  |  HEAT: ${Math.round(state.heat)}%`,
+      20,
+      33
+    );
+
+    ctx.fillStyle = '#8b949e';
+    ctx.font = '12px "Segoe UI", system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Hold [A / Left] for + Brush  |  [D / Right] for - Brush  |  [Space] Both', width / 2, 475);
 
     this.pauseButton?.render(ctx);
 
