@@ -54,16 +54,21 @@ export class GameScene implements Scene {
         new SlagObstacle(600, 220, 22)
       ]);
     } else {
-      this.commutator = new Commutator(480, 265, 78, 1.8);
+      // Level 3: Hard — overdrive environment, faster dual rotors, 4 mirrors, 4 slag obstacles, 60s timer
+      this.commutator = new Commutator(380, 265, 72, 2.6);
+      this.secondaryCommutator = new Commutator(760, 265, 58, -3.0);
+      this.timeRemaining = 60;
       this.mirrorSystem = new MirrorSystem([
-        new MirrorPanel(220, 265, 45),
-        new MirrorPanel(220, 140, 135),
-        new MirrorPanel(740, 140, 45)
+        new MirrorPanel(180, 265, 45),
+        new MirrorPanel(180, 130, 135),
+        new MirrorPanel(560, 130, 45),
+        new MirrorPanel(560, 390, 135)
       ]);
       this.slagSystem = new SlagSystem([
-        new SlagObstacle(220, 200, 22),
-        new SlagObstacle(480, 140, 24),
-        new SlagObstacle(740, 260, 22)
+        new SlagObstacle(180, 200, 22),
+        new SlagObstacle(370, 130, 24),
+        new SlagObstacle(560, 260, 22),
+        new SlagObstacle(700, 390, 22)
       ]);
     }
   }
@@ -161,12 +166,9 @@ export class GameScene implements Scene {
   render(ctx: CanvasRenderingContext2D): void {
     const { width, height } = ctx.canvas;
     if (!this.environment) {
-      this.environment = new FoundryEnvironment(
-        width,
-        height,
-        50,
-        this.level === 2 ? 'conduction' : 'foundry'
-      );
+      const theme =
+        this.level === 2 ? 'conduction' : this.level === 3 ? 'overdrive' : 'foundry';
+      this.environment = new FoundryEnvironment(width, height, 50, theme);
     }
 
     this.environment.render(ctx);

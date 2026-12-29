@@ -41,4 +41,13 @@ describe('GameScene pause and navigation', () => {
     expect(level2.getMirrorCount()).toBe(3);
     expect(level2.getHintText()).toBeNull();
   });
+
+  it('configures Level 3 Hard with 4 mirrors', () => {
+    const input = new InputManager(createMockWindow());
+    const level3 = new GameScene(3, input);
+    level3.init();
+
+    expect(level3.getMirrorCount()).toBe(4);
+    expect(level3.getHintText()).toBeNull();
+  });
 });

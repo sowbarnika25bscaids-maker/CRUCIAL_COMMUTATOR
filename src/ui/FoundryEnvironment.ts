@@ -30,7 +30,7 @@ export class FoundryEnvironment {
     private readonly width: number,
     private readonly height: number,
     particleCount = 50,
-    private readonly theme: 'foundry' | 'conduction' = 'foundry'
+    private readonly theme: 'foundry' | 'conduction' | 'overdrive' = 'foundry'
   ) {
     for (let i = 0; i < particleCount; i++) {
       this.particles.push(this.createParticle(true));
@@ -132,6 +132,10 @@ export class FoundryEnvironment {
       moltenGrad.addColorStop(0, `rgba(56, 189, 248, ${pulse.toFixed(2)})`);
       moltenGrad.addColorStop(0.4, '#0284c7');
       moltenGrad.addColorStop(1, '#082f49');
+    } else if (this.theme === 'overdrive') {
+      moltenGrad.addColorStop(0, `rgba(255, 100, 100, ${pulse.toFixed(2)})`);
+      moltenGrad.addColorStop(0.4, '#dc2626');
+      moltenGrad.addColorStop(1, '#450a0a');
     } else {
       moltenGrad.addColorStop(0, `rgba(255, 190, 60, ${pulse.toFixed(2)})`);
       moltenGrad.addColorStop(0.4, '#ff6a00');
