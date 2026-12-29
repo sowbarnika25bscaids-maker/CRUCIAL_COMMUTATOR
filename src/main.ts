@@ -4,6 +4,7 @@ import { DashboardScene } from './scenes/DashboardScene.ts';
 import { GameScene } from './scenes/GameScene.ts';
 import { LoadingScene } from './scenes/LoadingScene.ts';
 import { SceneManager } from './scenes/SceneManager.ts';
+import { LevelManager } from './systems/LevelManager.ts';
 
 const canvas = document.getElementById('game-canvas') as HTMLCanvasElement | null;
 if (!canvas) {
@@ -18,6 +19,7 @@ if (!ctx) {
 async function bootstrap(): Promise<void> {
   const input = new InputManager(window, canvas!);
   const scenes = new SceneManager();
+  const levelManager = new LevelManager();
   const loadingScene = new LoadingScene();
   let transitioned = false;
 
@@ -27,7 +29,7 @@ async function bootstrap(): Promise<void> {
         onRestart: (lvl) => startLevel(lvl),
         onHome: () => {
           void scenes.switchTo(
-            new DashboardScene(input, { onStartGame: startLevel })
+            new DashboardScene(input, { onStartGame: startLevel }, levelManager)
           );
         }
       })
@@ -46,7 +48,7 @@ async function bootstrap(): Promise<void> {
       ) {
         transitioned = true;
         void scenes.switchTo(
-          new DashboardScene(input, { onStartGame: startLevel })
+          new DashboardScene(input, { onStartGame: startLevel }, levelManager)
         );
       }
       input.endFrame();

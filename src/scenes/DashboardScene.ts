@@ -1,5 +1,6 @@
 import type { InputManager } from '../core/InputManager.ts';
 import type { Scene } from './Scene.ts';
+import { LevelManager } from '../systems/LevelManager.ts';
 import { LogoRenderer } from '../ui/LogoRenderer.ts';
 import { MenuButton } from '../ui/MenuButton.ts';
 import { MoltenBackground } from '../ui/MoltenBackground.ts';
@@ -24,7 +25,8 @@ export class DashboardScene implements Scene {
 
   constructor(
     private readonly input: InputManager,
-    private readonly callbacks: DashboardCallbacks = {}
+    private readonly callbacks: DashboardCallbacks = {},
+    private readonly levelManager: LevelManager = new LevelManager()
   ) {}
 
   init(): void {
@@ -53,11 +55,20 @@ export class DashboardScene implements Scene {
       })
     ];
 
-    this.levelButtons = [1, 2, 3].map(
+    this.levelButtons = this.levelManager.getLevels().map(
       (lvl, idx) =>
-        new MenuButton(`SECTOR ${lvl}`, centerX - 210 + idx * 145, 300, 130, 42, () => {
-          this.selectLevel(lvl);
-        })
+        new MenuButton(
+          `${lvl.id}. ${lvl.difficulty.toUpperCase()}`,
+          centerX - 210 + idx * 145,
+          300,
+          130,
+          42,
+          () => {
+            if (this.levelManager.isUnlocked(lvl.id)) {
+              this.selectLevel(lvl.id);
+            }
+          }
+        )
     );
 
     this.backButton = new MenuButton('BACK', centerX - 90, 440, 180, 38, () => {
@@ -173,8 +184,15 @@ export class DashboardScene implements Scene {
     ctx.font = '14px "Segoe UI", system-ui, sans-serif';
 
     if (this.activePanel === 'levels') {
-      ctx.fillText(`Current Sector: ${this.selectedLevel} (Sectors 1 - 3 Available)`, width / 2, boxY + 95);
-      ctx.fillText('Click START GAME from the main menu to deploy.', width / 2, boxY + 130);
+      const lvl = this.levelManager.getLevel(this.selectedLevel);
+      const prog = this.levelManager.getProgress(this.selectedLevel);
+      const status = prog.completed ? `COMPLETED (Best: ${prog.bestScore})` : 'UNLOCKED';
+      ctx.fillText(
+        `${lvl?.name ?? `SECTOR ${this.selectedLevel}`} — ${lvl?.difficulty ?? ''} [${status}]`,
+        width / 2,
+        boxY + 75
+      );
+      ctx.fillText('Complete a sector to unlock the next.', width / 2, boxY + 175);
     } else if (this.activePanel === 'settings') {
       ctx.fillText(`SFX: ${this.sfxEnabled ? 'ON' : 'OFF'}   |   MUSIC: ${this.musicEnabled ? 'ON' : 'OFF'}`, width / 2, boxY + 100);
       ctx.fillText('Audio & display preferences are active.', width / 2, boxY + 135);
